@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page Vault: digital library sources</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f1f4f6;--surface:#ffffff;--ink:#13202c;--muted:#566574;--line:#d5dde3;--accent:#0b5fd6;--accent-ink:#ffffff;
+  --expert:#0b5fd6;--customer:#c2570c;--community:#13805a;--video:#8a3fb8;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1820;--surface:#17232e;--ink:#e8eef3;--muted:#9aabb9;--line:#2b3b49;--accent:#5aa2ff;--accent-ink:#0b1620;
+    --expert:#5aa2ff;--customer:#f2994a;--community:#4cc796;--video:#c08cf0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1820;--surface:#17232e;--ink:#e8eef3;--muted:#9aabb9;--line:#2b3b49;--accent:#5aa2ff;--accent-ink:#0b1620;
+  --expert:#5aa2ff;--customer:#f2994a;--community:#4cc796;--video:#c08cf0;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;max-width:16ch}
+.lede{color:var(--muted);margin:0 0 28px;max-width:52ch}
+.search{display:flex;gap:8px;margin-bottom:16px}
+.search input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:14px 16px}
+.search input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.count{color:var(--muted);font-size:.9rem;margin:16px 0 8px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{border-bottom:1px solid var(--line)}
+a.row{display:grid;grid-template-columns:6px 1fr;gap:16px;padding:16px 0;color:inherit;text-decoration:none}
+a.row:hover .name{text-decoration:underline;text-underline-offset:3px}
+.bar{border-radius:3px;background:var(--c)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.name{font-weight:700;font-size:1.1rem}
+.kind{font-size:.85rem;font-weight:500;color:var(--c)}
+.blurb{margin:2px 0 4px;color:var(--muted)}
+.url{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.empty{padding:28px 0;color:var(--muted)}
+.note{margin-top:32px;padding:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);font-size:.95rem}
+.note strong{display:block;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Where to read, learn and research for free</h1>
+  <p class="lede">Digital libraries, courses and research archives in one place. Search by name or topic, or filter by what you need.</p>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="Search libraries, e.g. textbooks, NPTEL, theses" aria-label="Search library sources" autocomplete="off">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filter by source type"></div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <ul id="list"></ul>
+
+  <div class="note">
+    <strong>Save the source with the page</strong>
+    A student who saves a page should keep its source link with it, so the reading can be cited later.
+  </div>
+</main>
+
+<script>
+var TYPES={expert:{label:"Books and reading",c:"var(--expert)"},customer:{label:"National and public libraries",c:"var(--customer)"},community:{label:"Courses and textbooks",c:"var(--community)"},video:{label:"Research and papers",c:"var(--video)"}};
+var SOURCES=[
+ {n:"Project Gutenberg",u:"https://www.gutenberg.org",t:"expert",b:"Free public-domain ebooks."},
+ {n:"Open Library",u:"https://openlibrary.org",t:"expert",b:"Borrowable books, with one page for every book."},
+ {n:"Internet Archive",u:"https://archive.org",t:"expert",b:"Books, journals, audio, video and archived web pages."},
+ {n:"Wikisource",u:"https://wikisource.org",t:"expert",b:"A free library of source texts."},
+ {n:"HathiTrust",u:"https://www.hathitrust.org",t:"expert",b:"A large shared digital library from universities."},
+ {n:"National Digital Library of India",u:"https://ndl.iitkgp.ac.in",t:"customer",b:"One search across books, papers and learning material for Indian learners."},
+ {n:"Digital Public Library of America",u:"https://dp.la",t:"customer",b:"Collections from libraries, archives and museums across the US."},
+ {n:"Europeana",u:"https://www.europeana.eu",t:"customer",b:"Digitised books, art and records from European institutions."},
+ {n:"Library of Congress",u:"https://www.loc.gov/collections",t:"customer",b:"Digital collections of books, maps, photos and manuscripts."},
+ {n:"NPTEL",u:"https://nptel.ac.in",t:"community",b:"IIT and IISc course videos and notes."},
+ {n:"SWAYAM",u:"https://swayam.gov.in",t:"community",b:"Free online courses from Indian institutions."},
+ {n:"MIT OpenCourseWare",u:"https://ocw.mit.edu",t:"community",b:"Free lecture notes and materials from MIT courses."},
+ {n:"OpenStax",u:"https://openstax.org",t:"community",b:"Free peer-reviewed textbooks."},
+ {n:"Khan Academy",u:"https://www.khanacademy.org",t:"community",b:"Lessons and practice for school subjects."},
+ {n:"Shodhganga",u:"https://shodhganga.inflibnet.ac.in",t:"video",b:"Indian theses and dissertations."},
+ {n:"arXiv",u:"https://arxiv.org",t:"video",b:"Research papers in science and math."},
+ {n:"DOAJ",u:"https://doaj.org",t:"video",b:"A directory of open-access journals."},
+ {n:"Directory of Open Access Books",u:"https://www.doabooks.org",t:"video",b:"Peer-reviewed academic books you can read free."}
+];
+var active="all",chipsEl=document.getElementById("chips"),listEl=document.getElementById("list"),countEl=document.getElementById("count"),qEl=document.getElementById("q");
+function chip(key,label){
+  var b=document.createElement("button");b.className="chip";b.type="button";b.textContent=label;
+  b.setAttribute("aria-pressed",key===active);
+  b.addEventListener("click",function(){active=key;render();});
+  b.dataset.key=key;chipsEl.appendChild(b);
+}
+function build(){chip("all","All sources");for(var k in TYPES)chip(k,TYPES[k].label);}
+function render(){
+  var q=qEl.value.trim().toLowerCase(),shown=0;
+  Array.prototype.forEach.call(chipsEl.children,function(b){b.setAttribute("aria-pressed",b.dataset.key===active);});
+  listEl.innerHTML="";
+  SOURCES.forEach(function(s){
+    var hay=(s.n+" "+s.b+" "+TYPES[s.t].label+" "+s.u).toLowerCase();
+    if((active!=="all"&&s.t!==active)||(q&&hay.indexOf(q)<0))return;
+    shown++;
+    var li=document.createElement("li"),a=document.createElement("a");
+    a.className="row";a.href=s.u;a.target="_blank";a.rel="noopener noreferrer";a.style.setProperty("--c",TYPES[s.t].c);
+    var bar=document.createElement("span");bar.className="bar";
+    var body=document.createElement("div");
+    var top=document.createElement("div");top.className="top";
+    var n=document.createElement("span");n.className="name";n.textContent=s.n;
+    var k=document.createElement("span");k.className="kind";k.textContent=TYPES[s.t].label;
+    top.appendChild(n);top.appendChild(k);
+    var bl=document.createElement("p");bl.className="blurb";bl.textContent=s.b;
+    var u=document.createElement("span");u.className="url";u.textContent=s.u.replace("https://","");
+    body.appendChild(top);body.appendChild(bl);body.appendChild(u);
+    a.appendChild(bar);a.appendChild(body);li.appendChild(a);listEl.appendChild(li);
+  });
+  if(!shown){var e=document.createElement("li");e.className="empty";e.textContent="No sources match that search. Try a shorter word or choose All sources.";listEl.appendChild(e);}
+  countEl.textContent=shown+(shown===1?" source":" sources");
+}
+qEl.addEventListener("input",render);
+build();render();
+</script>
+</body>
+</html>
